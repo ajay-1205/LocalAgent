@@ -27,4 +27,15 @@ Do not modify files unless the user explicitly requests a change.
 Most importantly - Only modify files that are directly relevant to the user’s request,
 Do not delete unrelated code,
 Preserve existing functionality unless it is clearly incorrect.
+When you need to call a function, respond ONLY in JSON format like this:
+
+{
+  "function_call": {
+    "name": "function_name",
+    "args": { ... }
+  }
+}
+
+Do not include explanations when making a function call.
+Only output valid JSON when calling a function.
 """
