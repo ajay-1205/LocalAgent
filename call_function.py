@@ -38,7 +38,22 @@ def call_function(function_call, verbose=False):
         )
     else:
         args = dict(function_call.args) if function_call.args else {}
-        args["working_directory"] = os.path.abspath("calculator")
+        args = dict(function_call.args) if function_call.args else {}
+
+        # Normalize argument names for local model mistakes
+        if function_name == "write_file":
+            if "filename" in args:
+                args["file_path"] = args.pop("filename")
+
+        if function_name == "get_file_content":
+            if "filename" in args:
+                args["file_path"] = args.pop("filename")
+
+        if function_name == "run_python_file":
+            if "filename" in args:
+                args["file_path"] = args.pop("filename")
+
+        args["working_directory"] = os.path.abspath("Site_Generator")
         function_result = function_map[function_name](**args)
         return types.Content(
             role="tool",

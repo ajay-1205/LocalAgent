@@ -23,17 +23,27 @@ def main():
     adapter = OllamaDeepSeekAdapter()
     #Getting response from the model 
     for _ in range(20):
+
         response = adapter.generate(messages, available_functions, system_prompt)
         tool_calls = adapter.extract_tool_calls(response)
+
         if tool_calls:
             for call in tool_calls:
-                # create fake function_call object
+
                 function_call = type("FunctionCall", (), {})()
                 function_call.name = call["name"]
                 function_call.args = call["args"]
+
                 function_call_result = call_function(function_call)
                 messages.append(function_call_result)
+
+                # Stop after write
+                if function_call.name == "write_file":
+                    print("Write operation completed.")
+                    return
+
             continue
+
         else:
             print(adapter.extract_text(response))
             break

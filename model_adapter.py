@@ -1,5 +1,7 @@
 import requests
+import re
 import json
+
 
 
 class BaseModelAdapter:
@@ -62,11 +64,22 @@ class OllamaDeepSeekAdapter(BaseModelAdapter):
     def extract_tool_calls(self, response):
         content = response["message"]["content"]
 
+        # Try parsing whole content first
         try:
             parsed = json.loads(content)
-            if "function_call" in parsed:
+            if isinstance(parsed, dict) and "function_call" in parsed:
                 return [parsed["function_call"]]
         except:
             pass
+
+        # If full parse fails, find the largest JSON block
+        match = re.search(r'\{.*\}', content, re.DOTALL)
+        if match:
+            try:
+                parsed = json.loads(match.group())
+                if isinstance(parsed, dict) and "function_call" in parsed:
+                    return [parsed["function_call"]]
+            except:
+                pass
 
         return []
